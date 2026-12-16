@@ -1,0 +1,55 @@
+{
+  "actions": {
+    "send_dian": true,
+    "send_email": true
+  },
+  "credit_note": {
+    "env": "PRODUCCION",
+    "dataico_account_id": "002979c5-7c23-43ab-aa98-3fa7dce6e4d0",
+    "invoice_id": "01a1d5c3-0832-88ae-b290-683b4c045a0b",
+    "issue_date": "13/11/2026 11:50:27",
+    "reason": "ANULACION",
+    "number": 787327466,
+    "numbering": {
+      "prefix": "CT",
+      "flexible": true
+    },
+    "sin_factura_referenciada": false,
+    "items": [
+      {
+        "sku": "136",
+        "description": "ADICION DE HUEVO",
+        "measuring-unit": "94",
+        "price": 1851.9,
+        "quantity": 1,
+        "taxes": [
+          {
+            "tax-category": "IMP_CONSUMO",
+            "tax-rate": 8
+          }
+        ]
+      },
+      {
+        "sku": "172",
+        "description": "ADICION TOCINETA ",
+        "measuring-unit": "94",
+        "price": 3240.7,
+        "quantity": 1,
+        "taxes": [
+          {
+            "tax-category": "IMP_CONSUMO",
+            "tax-rate": 8
+          }
+        ]
+      }
+    ],
+    "retentions": [],
+    "charges": [
+      {
+        "reason": "Descuento Comercial",
+        "base_amount": 500,
+        "discount": true
+      }
+    ]
+  }
+}

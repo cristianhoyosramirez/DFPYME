@@ -1,0 +1,74 @@
+{
+  "actions": {
+    "send_dian": true,
+    "send_email": true,
+    "email": "correo@corre.com"
+  },
+  "invoice": {
+    "order_reference": "FEE1811040042",
+    "issue_date": "2026-11-10",
+    "invoice_type_code": "FACTURA_VENTA",
+    "env": "PRODUCCION",
+    "dataico_account_id": "002979c5-7c23-43ab-aa98-3fa7dce6e4d0",
+    "number": "1811040042",
+    "payment_date": "2026-11-10",
+    "payment_means_type": "DEBITO",
+    "payment_means": "CASH",
+    "operation": "ESTANDAR",
+    "numbering": {
+      "resolution_number": "18760000001",
+      "prefix": "FEE",
+      "flexible": true
+    },
+    "customer": {
+      "party_identification": "222222222222",
+      "first_name": "CONSUMIDOR FINAL",
+      "family_name": "FINAL",
+      "address_line": "MANIZALES",
+      "department": "17",
+      "country_code": "CO",
+      "city": "001",
+      "email": "correo@corre.com",
+      "phone": "0",
+      "party_identification_type": "CC",
+      "party_type": "PERSONA_NATURAL",
+      "tax_level_code": "NO_RESPONSABLE_DE_IVA",
+      "regimen": "ORDINARIO"
+    },
+    "items": [
+      {
+        "sku": "143",
+        "description": "CHATARRAZO 300GR",
+        "measuring-unit": "94",
+        "price": 48148.1,
+        "quantity": 1,
+        "taxes": [
+          {
+            "tax-category": "IMP_CONSUMO",
+            "tax-rate": 8
+          }
+        ]
+      },
+      {
+        "sku": "12",
+        "description": "CHATARRAZO 400 GR",
+        "measuring-unit": "94",
+        "price": 63796.3,
+        "quantity": 1,
+        "taxes": [
+          {
+            "tax-category": "IMP_CONSUMO",
+            "tax-rate": 8
+          }
+        ]
+      }
+    ],
+    "charges": [
+      {
+        "reason": "Descuento comercial",
+        "base_amount": 900,
+        "discount": true
+      }
+    ]
+  }
+}

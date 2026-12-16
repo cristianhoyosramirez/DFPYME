@@ -1,0 +1,42 @@
+{
+  "actions": {
+    "send_dian": true,
+    "send_email": true
+  },
+  "credit_note": {
+    "env": "PRODUCCION",
+    "dataico_account_id": "002979c5-7c23-43ab-aa98-3fa7dce6e4d0",
+    "invoice_id": "01a231b2-d933-8939-be07-6123093d4c73",
+    "issue_date": "01/12/2026 08:21:25",
+    "reason": "ANULACION",
+    "number": 787327472,
+    "numbering": {
+      "prefix": "CT",
+      "flexible": true
+    },
+    "sin_factura_referenciada": false,
+    "items": [
+      {
+        "sku": "8",
+        "description": "COMPLETO CON FILETE",
+        "measuring-unit": "94",
+        "price": 25000,
+        "quantity": 1,
+        "taxes": []
+      }
+    ],
+    "retentions": [],
+    "charges": [
+      {
+        "reason": "Descuento comercial",
+        "base_amount": 500,
+        "discount": true
+      },
+      {
+        "reason": "PROPINA",
+        "base_amount": 2500,
+        "discount": false
+      }
+    ]
+  }
+}

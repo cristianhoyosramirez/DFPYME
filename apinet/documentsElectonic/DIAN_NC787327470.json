@@ -1,0 +1,68 @@
+{
+  "actions": {
+    "send_dian": true,
+    "send_email": true
+  },
+  "credit_note": {
+    "env": "PRODUCCION",
+    "dataico_account_id": "002979c5-7c23-43ab-aa98-3fa7dce6e4d0",
+    "invoice_id": "01a1cbfe-8eaa-84b2-8893-d14f9d5b6ee6",
+    "issue_date": "11/11/2026 14:04:23",
+    "reason": "ANULACION",
+    "number": 787327470,
+    "numbering": {
+      "prefix": "NC",
+      "flexible": true
+    },
+    "sin_factura_referenciada": false,
+    "items": [
+      {
+        "sku": "143",
+        "description": "CHATARRAZO 300GR",
+        "measuring-unit": "94",
+        "price": 48148.1,
+        "quantity": 1,
+        "taxes": [
+          {
+            "tax-category": "IMP_CONSUMO",
+            "tax-rate": 8
+          }
+        ]
+      },
+      {
+        "sku": "12",
+        "description": "CHATARRAZO 400 GR",
+        "measuring-unit": "94",
+        "price": 63796.3,
+        "quantity": 1,
+        "taxes": [
+          {
+            "tax-category": "IMP_CONSUMO",
+            "tax-rate": 8
+          }
+        ]
+      },
+      {
+        "sku": "13",
+        "description": "CHATARRAZO 600 GR",
+        "measuring-unit": "94",
+        "price": 84166.7,
+        "quantity": 1,
+        "taxes": [
+          {
+            "tax-category": "IMP_CONSUMO",
+            "tax-rate": 8
+          }
+        ]
+      }
+    ],
+    "retentions": [],
+    "charges": [
+      {
+        "reason": "ANULACION",
+        "base_amount": 800,
+        "discount": true
+      }
+    ]
+  }
+}

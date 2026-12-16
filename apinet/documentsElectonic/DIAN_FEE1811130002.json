@@ -1,0 +1,55 @@
+{
+  "actions": {
+    "send_dian": true,
+    "send_email": true,
+    "email": "correo@corre.com"
+  },
+  "invoice": {
+    "order_reference": "FEE1811130002",
+    "issue_date": "2026-11-13",
+    "invoice_type_code": "FACTURA_VENTA",
+    "env": "PRODUCCION",
+    "dataico_account_id": "002979c5-7c23-43ab-aa98-3fa7dce6e4d0",
+    "number": "1811130002",
+    "payment_date": "2026-11-13",
+    "payment_means_type": "DEBITO",
+    "payment_means": "CASH",
+    "operation": "ESTANDAR",
+    "numbering": {
+      "resolution_number": "18760000001",
+      "prefix": "FEE",
+      "flexible": true
+    },
+    "customer": {
+      "party_identification": "222222222222",
+      "first_name": "CONSUMIDOR",
+      "family_name": "FINAL",
+      "address_line": "Av Santader # 62-50",
+      "department": "17",
+      "country_code": "CO",
+      "city": "001",
+      "email": "correo@corre.com",
+      "phone": "0000000000",
+      "party_identification_type": "CC",
+      "party_type": "PERSONA_NATURAL",
+      "tax_level_code": "NO_RESPONSABLE_DE_IVA",
+      "regimen": "ORDINARIO"
+    },
+    "items": [
+      {
+        "sku": "136",
+        "description": "ADICION DE HUEVO",
+        "measuring-unit": "94",
+        "price": 1851.9,
+        "quantity": 1,
+        "taxes": [
+          {
+            "tax-category": "IMP_CONSUMO",
+            "tax-rate": 8
+          }
+        ]
+      }
+    ],
+    "charges": []
+  }
+}

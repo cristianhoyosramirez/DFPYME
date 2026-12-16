@@ -1,0 +1,37 @@
+{
+  "actions": {
+    "send_dian": true,
+    "send_email": true
+  },
+  "credit_note": {
+    "env": "PRODUCCION",
+    "dataico_account_id": "002979c5-7c23-43ab-aa98-3fa7dce6e4d0",
+    "invoice_id": "01a231c8-bc57-8ee6-8c2b-11ad565e7f9e",
+    "issue_date": "01/12/2026 08:29:34",
+    "reason": "ANULACION",
+    "number": 787327473,
+    "numbering": {
+      "prefix": "CT",
+      "flexible": true
+    },
+    "sin_factura_referenciada": false,
+    "items": [
+      {
+        "sku": "243",
+        "description": "GOL 31 GR",
+        "measuring-unit": "94",
+        "price": 3000,
+        "quantity": 12,
+        "taxes": []
+      }
+    ],
+    "retentions": [],
+    "charges": [
+      {
+        "reason": "PROPINA",
+        "base_amount": 3000,
+        "discount": false
+      }
+    ]
+  }
+}

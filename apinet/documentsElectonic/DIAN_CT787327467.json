@@ -1,0 +1,49 @@
+{
+  "actions": {
+    "send_dian": true,
+    "send_email": true
+  },
+  "credit_note": {
+    "env": "PRODUCCION",
+    "dataico_account_id": "002979c5-7c23-43ab-aa98-3fa7dce6e4d0",
+    "invoice_id": "01a1dc3f-c183-8488-aa22-65e2ea55ae61",
+    "issue_date": "14/11/2026 17:51:27",
+    "reason": "ANULACION",
+    "number": 787327467,
+    "numbering": {
+      "prefix": "CT",
+      "flexible": true
+    },
+    "sin_factura_referenciada": false,
+    "items": [
+      {
+        "sku": "458",
+        "description": "AGUA 300",
+        "measuring-unit": "94",
+        "price": 1851.9,
+        "quantity": 1,
+        "taxes": [
+          {
+            "tax-category": "IMP_CONSUMO",
+            "tax-rate": 8
+          }
+        ]
+      },
+      {
+        "sku": "324",
+        "description": "AGUA 600 GAS",
+        "measuring-unit": "94",
+        "price": 3240.7,
+        "quantity": 1,
+        "taxes": [
+          {
+            "tax-category": "IMP_CONSUMO",
+            "tax-rate": 8
+          }
+        ]
+      }
+    ],
+    "retentions": [],
+    "charges": []
+  }
+}

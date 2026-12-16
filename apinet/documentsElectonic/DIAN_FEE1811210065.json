@@ -1,0 +1,53 @@
+{
+  "actions": {
+    "send_dian": true,
+    "send_email": true,
+    "email": "a@gmail.com"
+  },
+  "invoice": {
+    "order_reference": "FEE1811210065",
+    "issue_date": "2026-12-01",
+    "invoice_type_code": "FACTURA_VENTA",
+    "env": "PRODUCCION",
+    "dataico_account_id": "002979c5-7c23-43ab-aa98-3fa7dce6e4d0",
+    "number": "1811210065",
+    "payment_date": "2026-12-01",
+    "payment_means_type": "DEBITO",
+    "payment_means": "CASH",
+    "operation": "ESTANDAR",
+    "notes": [
+      "PARA EVENTOS SOCIAL "
+    ],
+    "numbering": {
+      "resolution_number": "18760000001",
+      "prefix": "FEE",
+      "flexible": true
+    },
+    "customer": {
+      "party_identification": "222222222222",
+      "first_name": "CONSUMIDOR",
+      "family_name": "FINAL",
+      "address_line": "CR 9 No 36 -43",
+      "department": "05",
+      "country_code": "CO",
+      "city": "138",
+      "email": "a@gmail.com",
+      "phone": "3108570802",
+      "party_identification_type": "CC",
+      "party_type": "PERSONA_NATURAL",
+      "tax_level_code": "NO_RESPONSABLE_DE_IVA",
+      "regimen": "ORDINARIO"
+    },
+    "items": [
+      {
+        "sku": "8",
+        "description": "COMPLETO CON FILETE",
+        "measuring-unit": "94",
+        "price": 25000,
+        "quantity": 1,
+        "taxes": []
+      }
+    ],
+    "charges": []
+  }
+}

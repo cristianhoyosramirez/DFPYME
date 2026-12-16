@@ -1,0 +1,49 @@
+{
+  "actions": {
+    "send_dian": true,
+    "send_email": true
+  },
+  "credit_note": {
+    "env": "PRODUCCION",
+    "dataico_account_id": "002979c5-7c23-43ab-aa98-3fa7dce6e4d0",
+    "invoice_id": "01a1c742-c780-8a68-a567-a611369514d3",
+    "issue_date": "10/11/2026 16:12:38",
+    "reason": "ANULACION",
+    "number": 787327461,
+    "numbering": {
+      "prefix": "NC",
+      "flexible": true
+    },
+    "sin_factura_referenciada": false,
+    "items": [
+      {
+        "sku": "22",
+        "description": "BABY BEEF 200 GR",
+        "measuring-unit": "94",
+        "price": 38796.3,
+        "quantity": 1,
+        "taxes": [
+          {
+            "tax-category": "IMP_CONSUMO",
+            "tax-rate": 8
+          }
+        ]
+      },
+      {
+        "sku": "23",
+        "description": "BABY BEEF 300 GR ",
+        "measuring-unit": "94",
+        "price": 48055.6,
+        "quantity": 1,
+        "taxes": [
+          {
+            "tax-category": "IMP_CONSUMO",
+            "tax-rate": 8
+          }
+        ]
+      }
+    ],
+    "retentions": [],
+    "charges": []
+  }
+}

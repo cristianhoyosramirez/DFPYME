@@ -1,0 +1,36 @@
+{
+  "actions": {
+    "send_dian": true,
+    "send_email": true
+  },
+  "credit_note": {
+    "env": "PRODUCCION",
+    "dataico_account_id": "002979c5-7c23-43ab-aa98-3fa7dce6e4d0",
+    "invoice_id": "01a1f441-df46-86dc-ba5b-ca55ba5665a3",
+    "issue_date": "19/11/2026 09:44:11",
+    "reason": "ANULACION",
+    "number": 787327468,
+    "numbering": {
+      "prefix": "CT",
+      "flexible": true
+    },
+    "sin_factura_referenciada": false,
+    "items": [
+      {
+        "sku": "532",
+        "description": "DUCHA CON TOALLA",
+        "measuring-unit": "94",
+        "price": 5555.6,
+        "quantity": 1,
+        "taxes": [
+          {
+            "tax-category": "IMP_CONSUMO",
+            "tax-rate": 8
+          }
+        ]
+      }
+    ],
+    "retentions": [],
+    "charges": []
+  }
+}

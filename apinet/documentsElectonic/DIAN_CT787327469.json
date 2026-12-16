@@ -1,0 +1,36 @@
+{
+  "actions": {
+    "send_dian": true,
+    "send_email": true
+  },
+  "credit_note": {
+    "env": "PRODUCCION",
+    "dataico_account_id": "002979c5-7c23-43ab-aa98-3fa7dce6e4d0",
+    "invoice_id": "01a1f44c-def9-8548-9ef0-ec1dfc2df923",
+    "issue_date": "19/11/2026 10:02:30",
+    "reason": "ANULACION",
+    "number": 787327469,
+    "numbering": {
+      "prefix": "CT",
+      "flexible": true
+    },
+    "sin_factura_referenciada": false,
+    "items": [
+      {
+        "sku": "514",
+        "description": "PORCION ALBONDIGA",
+        "measuring-unit": "94",
+        "price": 8333.3,
+        "quantity": 1,
+        "taxes": [
+          {
+            "tax-category": "IMP_CONSUMO",
+            "tax-rate": 8
+          }
+        ]
+      }
+    ],
+    "retentions": [],
+    "charges": []
+  }
+}

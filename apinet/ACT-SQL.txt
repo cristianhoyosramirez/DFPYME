@@ -1,0 +1,332 @@
+
+update tipo_factura_electronica set descripcion = 'FACTURA_VENTA' where valor = '01';
+
+update medio_pago set estado = false where codigo in ('20', '42', '45', '46', '47');
+
+update medio_pago set nombre = 'CASH' where codigo = '10';
+update medio_pago set nombre = 'DEBIT_TRANSFER' where codigo = '31';
+update medio_pago set nombre = 'CREDIT_CARD' where codigo = '48';
+update medio_pago set nombre = 'DEBIT_CARD ' where codigo = '49';
+
+update documento_identidad set descripcion = 'RC' where codigo = '11';
+update documento_identidad set descripcion = 'TI' where codigo = '12';
+update documento_identidad set descripcion = 'CC' where codigo = '13';
+update documento_identidad set descripcion = 'TE' where codigo = '21';
+update documento_identidad set descripcion = 'CE' where codigo = '22';
+update documento_identidad set descripcion = 'NIT' where codigo = '31';
+update documento_identidad set descripcion = 'PASAPORTE' where codigo = '41';
+update documento_identidad set descripcion = 'IE' where codigo = '42';
+update documento_identidad set descripcion = 'NIT_OTRO_PAIS' where codigo = '50';
+update documento_identidad set descripcion = 'PEP' where codigo = '91';
+
+update tipo_persona set descripcion = 'PERSONA_JURIDICA' where codigo = 1;
+update tipo_persona set descripcion = 'PERSONA_NATURAL' where codigo = 2;
+
+update regimen set nombreregimen = 'RESPONSABLE_DE_IVA' where idregimen = 1;
+update regimen set nombreregimen = 'NO_RESPONSABLE_DE_IVA' where idregimen = 2;
+
+update responsabilidad_fiscal set descripcion = 'GRAN_CONTRIBUYENTE' where codigo = 'O-13';
+update responsabilidad_fiscal set descripcion = 'AUTORRETENEDOR' where codigo = 'O-15';
+update responsabilidad_fiscal set descripcion = 'AGENTE_RETENCION_IVA' where codigo = 'O-23';
+update responsabilidad_fiscal set descripcion = 'SIMPLE' where codigo = 'O-47';
+update responsabilidad_fiscal set descripcion = 'ORDINARIO' where codigo = 'R-99-PN';
+
+update details_rut_client set descripcion = 'GRAN_CONTRIBUYENTE' where codigo = 'O-13';
+update details_rut_client set descripcion = 'AUTORRETENEDOR' where codigo = 'O-15';
+update details_rut_client set descripcion = 'AGENTE_RETENCION_IVA' where codigo = 'O-23';
+update details_rut_client set descripcion = 'SIMPLE' where codigo = 'O-47';
+update details_rut_client set descripcion = 'ORDINARIO' where codigo = 'R-99-PN';
+
+
+update impuestos set nombre = 'RET_IVA' where codigo = '05';
+update impuestos set nombre = 'RET_FUENTE' where codigo = '06';
+update impuestos set nombre = 'RET_ICA' where codigo = '07';
+
+
+alter table credencials_web_service add column auth_token character varying default '';
+
+alter table resolucion_electronica add column flexible boolean default false;
+
+INSERT INTO consecutivos VALUES (100, 'server', 'https://api.dataico.com/direct/dataico_api/v2');
+INSERT INTO consecutivos VALUES (101, 'invoices', '/invoices');
+INSERT INTO consecutivos VALUES (102, 'credit_notes', '/credit_notes');
+
+
+update estatus_de set name = 'DIAN_NO_ENVIADO' where id = 1;
+update estatus_de set name = 'DIAN_ACEPTADO' where id = 2;
+
+INSERT INTO estatus_de VALUES (3, 'DIAN_RECHAZADO');
+INSERT INTO estatus_de VALUES (4, 'DIAN_ERROR');
+
+
+
+alter table documento_electronico add column qrcode character varying default ''; 
+alter table documento_electronico add column cufe character varying default '';
+alter table documento_electronico add column pdf_url character varying default '';
+
+
+alter table documento_electronico add column nota character varying default '';
+
+
+
+/*
+INSERT INTO credencials_web_service(productive, usuario, password, auth_token)
+    VALUES (true, 'dataico', '01811c21-b104-8552-93da-57821c86e3db', '4facc5070884f0e15d9dc05c3ee4fb6b');
+
+
+INSERT INTO resolucion_electronica(
+ numero, date_begin, vigency, date_end, prefijo, number_begin, 
+ number_end, consecutive, flexible)
+VALUES ('18764037888125', '2024-10-01', 6, '2024-10-01', 'FEAC', 1, 1000, 948, true);
+
+
+
+3108212433
+3213030900
+
+*/
+
+
+CREATE OR REPLACE FUNCTION insert_documento_electronico(
+character varying, boolean, character varying, character varying, 
+character varying, character varying, integer, date, time without time zone, 
+date, integer, double precision, double precision, character varying, integer, 
+integer, character varying, date, character varying, character varying, integer,
+character varying)
+  RETURNS integer AS
+$BODY$
+DECLARE id INTEGER;
+BEGIN
+  INSERT INTO documento_electronico
+	 (nit_cliente ,
+	  estado ,
+	  tipo ,
+	  tipo_factura ,
+	  tipo_operacion ,
+	  tipo_ambiente ,
+	  id_status,
+	  fecha ,
+	  hora ,
+	  fecha_limite ,
+	  numero_items ,
+	  total, 
+	  neto,
+	  moneda ,
+	  id_resolucion ,
+	  metodo_pago ,
+	  medio_pago ,
+	  fecha_pago ,
+	  version_ubl ,
+	  version_dian,
+	  id_caja,
+	  nota)
+  VALUES
+  ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 
+   $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
+  RETURNING 
+  currval( pg_get_serial_sequence( 'documento_electronico', 'id' ) ) INTO id;
+  RETURN id;
+END
+$BODY$
+  LANGUAGE plpgsql;
+  
+  
+CREATE OR REPLACE FUNCTION edit_documento_electronico(character varying, character varying, 
+character varying, character varying, double precision, double precision, date, 
+time without time zone, date, integer, character varying, date, character varying, integer)
+  RETURNS void AS
+$BODY$
+BEGIN
+  UPDATE documento_electronico SET 
+	  nit_cliente	 = $1,
+	  tipo 		 = $2,
+	  tipo_factura   = $3,
+	  tipo_operacion = $4,
+	  total 	 = $5,
+	  neto		 = $6,
+	  fecha		 = $7,
+	  hora		 = $8,
+	  fecha_limite   = $9,
+	  metodo_pago    = $10,
+	  medio_pago     = $11,
+	  fecha_pago     = $12,
+	  nota		 = $13   
+  WHERE   id             = $14;
+END
+$BODY$
+  LANGUAGE plpgsql;
+  
+  
+--******************************************************* 
+
+
+CREATE OR REPLACE FUNCTION func_ivas()
+  RETURNS TABLE("Id" integer, "Valor" double precision, "Concepto" character varying) AS
+$BODY$
+DECLARE BEGIN 
+	RETURN QUERY
+SELECT 
+		idiva 
+		,valoriva 
+		,conceptoiva 
+	FROM iva ;
+END;
+$BODY$
+  LANGUAGE plpgsql;
+  
+  
+CREATE OR REPLACE FUNCTION func_credential(character varying)
+  RETURNS TABLE(
+  "Id" integer
+  ,"Productive" boolean
+  ,"User" character varying
+  ,"Password" character varying
+  ,"AuthToken" character varying) AS
+$BODY$
+DECLARE BEGIN 
+	RETURN QUERY
+SELECT 
+		id 
+		,productive 
+		,usuario 
+		,password
+		,auth_token
+	FROM credencials_web_service
+	WHERE usuario = $1;
+END;
+$BODY$
+  LANGUAGE plpgsql;
+  
+
+CREATE OR REPLACE FUNCTION func_invoice(integer)
+  RETURNS TABLE(
+  "Id" integer
+  ,"Cliente" character varying
+  ,"Numero" character varying
+  ,"Fecha" character varying 
+  ,"TipoDescripcion" character varying
+  ,"CodAmbiente" character varying
+  ,"PaymentDate" character varying 
+  ,"PaymentTypeId" integer 
+  ,"PaymentMean" character varying
+  ,"ResolutionId" integer ) AS
+$BODY$
+DECLARE BEGIN 
+	RETURN QUERY
+		SELECT 
+		  documento_electronico.id, 
+		  documento_electronico.nit_cliente, 
+		  documento_electronico.numero, 
+		  documento_electronico.fecha ,  
+		  tipo_factura_electronica.descripcion,
+		  documento_electronico.tipo_ambiente, 
+		  documento_electronico.fecha_pago ,  
+		  documento_electronico.metodo_pago,  
+		  medio_pago.nombre , 
+		  documento_electronico.id_resolucion 
+		FROM 
+		  documento_electronico, 
+		  tipo_factura_electronica,
+		  medio_pago
+		WHERE 
+		  documento_electronico.tipo_factura = tipo_factura_electronica.valor AND 
+		  documento_electronico.medio_pago = medio_pago.codigo AND 
+		  documento_electronico.id = $1;
+END;
+$BODY$
+  LANGUAGE plpgsql;
+  
+  
+ 
+
+
+CREATE OR REPLACE FUNCTION func_customer(character varying)
+  RETURNS TABLE(
+   "Tipo" integer
+  ,"PersonType" character varying
+  ,"IdentifyType" character varying
+  ,"NIT" character varying
+  ,"TaxLevel" character varying
+  ,"RegimenType" character varying
+  ,"RazonSocial" character varying
+  ,"Name" character varying
+  ,"LastName" character varying 
+  ,"Direccion" character varying
+  ,"CodMunicipio" character varying
+  ,"CodDepartamento" character varying
+  ,"CodPais" character varying
+  ,"Phone" character varying
+  ,"Email" character varying  ) AS
+$BODY$
+DECLARE BEGIN 
+	RETURN QUERY
+		SELECT 
+		  cliente.type_person,
+		  tipo_persona.descripcion ,
+		  documento_identidad.descripcion , 
+		  cliente.nitcliente, 
+		  regimen.nombreregimen , 
+		  responsabilidad_fiscal.descripcion ,
+		  cliente.nombrescliente,
+		  cliente.name,
+		  cliente.last_name,
+		  cliente.direccioncliente, 
+		  ciudad.code,
+		  departamento.code ,
+		  'CO'::varchar ,
+		  cliente.celularcliente, 
+		  cliente.emailcliente 
+		FROM 
+		  cliente INNER JOIN tipo_persona 
+		   ON cliente.type_person = tipo_persona.codigo 
+		  INNER JOIN regimen 
+		   ON regimen.idregimen = cliente.idregimen 
+		  INNER JOIN documento_identidad
+		   ON cliente.type_document = documento_identidad.codigo 
+		  INNER JOIN ciudad 
+		   ON cliente.idciudad = ciudad.idciudad 
+		  INNER JOIN departamento 
+		   ON ciudad.iddepartamento = departamento.iddepartamento 
+		  INNER JOIN details_rut_client  
+		   ON cliente.nitcliente = details_rut_client.nit_cliente 
+		  INNER JOIN responsabilidad_fiscal 
+		   ON responsabilidad_fiscal.codigo = details_rut_client.codigo 
+		WHERE 
+		  cliente.nitcliente = $1;
+END;
+$BODY$
+  LANGUAGE plpgsql;
+  
+  
+  
+CREATE OR REPLACE FUNCTION func_items(integer)
+  RETURNS TABLE(
+   "Code" character varying
+  ,"Description" character varying
+  ,"CodeMedida" character varying
+  ,"Price" double precision
+  ,"Quantity" double precision
+  ,"IVA" double precision
+  ,"IC" double precision
+  ,"ICN" double precision ) AS
+$BODY$
+DECLARE BEGIN 
+	RETURN QUERY
+		SELECT 
+		  codigo, 
+		  descripcion, 
+		  unidad_medida, 
+		  precio_unitario, 
+		  cantidad, 
+		  iva, 
+		  ic, 
+		  icn 
+		FROM item_documento_electronico 
+		WHERE id_de = $1;
+END;
+$BODY$
+  LANGUAGE plpgsql;
+  
+  
+--******************************	END
+--********************************************************************************************************
