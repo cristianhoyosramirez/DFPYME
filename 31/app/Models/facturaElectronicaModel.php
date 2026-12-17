@@ -266,7 +266,7 @@ SELECT
     ");
         return $datos->getResultArray();
     }
- /*    public function  getProductos($id)
+    /*    public function  getProductos($id)
     {
         $datos = $this->db->query("
                 SELECT producto.nombreproducto,
@@ -282,7 +282,7 @@ SELECT
             WHERE id_factura = $id
             AND id_estado =8 ;
     "); */
-   public function  getProductos($id)
+    public function  getProductos($id)
     {
         $datos = $this->db->query("
                         SELECT codigo, descripcion, unidad_medida, cantidad, 
@@ -290,7 +290,7 @@ SELECT
                             imp_ic
                         FROM item_documento_electronico
                         WHERE id_de =$id;
-    "); 
+    ");
         return $datos->getResultArray();
     }
     public function  idUnidadMedida($codigo)
@@ -315,6 +315,24 @@ SELECT
         $datos = $this->db->query("
             select valor,concepto from documento_electronico_descuento where id_de = $id
 
+    ");
+        return $datos->getResultArray();
+    }
+
+    public function  getInicialFinal($id_apertura)
+    {
+        $datos = $this->db->query("
+                    SELECT
+            (ARRAY_AGG(numero ORDER BY consecutivo ASC))[1] AS numero_inicial,
+            (ARRAY_AGG(numero ORDER BY consecutivo DESC))[1] AS numero_final
+        FROM (
+            SELECT
+                numero,
+                SUBSTRING(numero FROM '[0-9]+$')::BIGINT AS consecutivo
+            FROM documento_electronico
+            WHERE id_apertura = $id_apertura 
+            AND numero ~ '^[A-Za-z]+[0-9]+$'
+        ) AS facturas;
     ");
         return $datos->getResultArray();
     }

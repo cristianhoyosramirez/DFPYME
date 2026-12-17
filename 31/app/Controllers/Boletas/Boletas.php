@@ -2003,6 +2003,11 @@ WHERE pagos.id_apertura = $apertura
                 ->where('id_estado', 8)
                 ->delete();
 
+            model('kardexModel')
+                ->where('id_factura', $id)
+                ->where('id_estado', 8)
+                ->delete();
+
             model('facturaElectronicaModel')
                 ->where('id', $id)
                 ->delete();

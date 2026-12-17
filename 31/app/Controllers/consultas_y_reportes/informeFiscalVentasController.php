@@ -837,7 +837,7 @@ class informeFiscalVentasController extends BaseController
 
             // $numero=model('facturaElectronicaModel')->regIniRegFin($id_inicial[0]['id'],$id_final[0]['id']);
 
-            $numeroInicial = model('facturaElectronicaModel')
+            /*      $numeroInicial = model('facturaElectronicaModel')
                 ->select('numero')
                 ->where('id', $id_inicial[0]['id'])
                 ->first();
@@ -845,7 +845,10 @@ class informeFiscalVentasController extends BaseController
             $numeroFinal = model('facturaElectronicaModel')
                 ->select('numero')
                 ->where('id', $id_final[0]['id'])
-                ->first();
+                ->first(); */
+
+            $registros = model('facturaElectronicaModel')->getInicialFinal($id_apertura);
+
 
             /**
              * Discriminación de las bases tributarias tanto iva como impuesto al consumo 
@@ -1040,10 +1043,10 @@ class informeFiscalVentasController extends BaseController
                 "direccion" => $datos_empresa[0]['direccionempresa'],
                 "nombre_ciudad" => $nombre_ciudad['nombreciudad'],
                 "nombre_departamento" => $nombre_departamento['nombredepartamento'],
-                "registro_inicial" => $numeroInicial['numero'],
-                //"registro_inicial" => $registro_inicial[0]['id'],
-                "registro_final" => $numeroFinal['numero'],
-                //"registro_final" => $registro_final[0]['id'],
+                //"registro_inicial" => $numeroInicial['numero'],
+                "registro_inicial" => $registros[0]['numero_inicial'],
+                //"registro_final" => $numeroFinal['numero'],
+                "registro_final" => $registros[0]['numero_final'],
                 //"total_registros" => $total_registros[0]['total_registros'],
                 "total_registros" => $total_registros[0]['id'],
                 "iva" => $array_iva,
@@ -1058,7 +1061,7 @@ class informeFiscalVentasController extends BaseController
                 "fecha" => $fecha_apertura['fecha'],
                 "titulo" => "INFORME FISCAL DE VENTAS ELECTRÓNICAS",
                 "pago" => $pago,
-                'propinas'=>$totalPropinas
+                'propinas' => $totalPropinas
 
             ]));
 

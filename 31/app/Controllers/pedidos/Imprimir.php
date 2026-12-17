@@ -1997,87 +1997,87 @@ class Imprimir extends BaseController
 
 
 
-function imprimir_fiscal()
-{
-    $id_apertura = $this->request->getPost('id_apertura');
-    $id_usuario = $this->request->getPost('id_usuario');
+    function imprimir_fiscal()
+    {
+        $id_apertura = $this->request->getPost('id_apertura');
+        $id_usuario = $this->request->getPost('id_usuario');
 
-    $nombreUsuario = model('usuariosModel')
-        ->select('nombresusuario_sistema')
-        ->where('idusuario_sistema', $id_usuario)
-        ->first();
+        $nombreUsuario = model('usuariosModel')
+            ->select('nombresusuario_sistema')
+            ->where('idusuario_sistema', $id_usuario)
+            ->first();
 
-    $id_impresora = model('impresionFacturaModel')
-        ->select('id_impresora')
-        ->first();
+        $id_impresora = model('impresionFacturaModel')
+            ->select('id_impresora')
+            ->first();
 
-    $datos_empresa = model('empresaModel')->find();
+        $datos_empresa = model('empresaModel')->find();
 
-    $nombre_impresora = model('impresorasModel')
-        ->select('nombre')
-        ->where('id', $id_impresora['id_impresora'])
-        ->first();
+        $nombre_impresora = model('impresorasModel')
+            ->select('nombre')
+            ->where('id', $id_impresora['id_impresora'])
+            ->first();
 
-    $connector = new WindowsPrintConnector($nombre_impresora['nombre']);
-    $printer = new Printer($connector);
+        $connector = new WindowsPrintConnector($nombre_impresora['nombre']);
+        $printer = new Printer($connector);
 
-    $id_regimen = $datos_empresa[0]['idregimen'];
+        $id_regimen = $datos_empresa[0]['idregimen'];
 
-    $regimen = model('regimenModel')
-        ->select('descripcion')
-        ->where('idregimen', $id_regimen)
-        ->first();
+        $regimen = model('regimenModel')
+            ->select('descripcion')
+            ->where('idregimen', $id_regimen)
+            ->first();
 
-    $nombre_ciudad = model('ciudadModel')
-        ->select('nombreciudad')
-        ->where('idciudad', $datos_empresa[0]['idciudad'])
-        ->first();
+        $nombre_ciudad = model('ciudadModel')
+            ->select('nombreciudad')
+            ->where('idciudad', $datos_empresa[0]['idciudad'])
+            ->first();
 
-    $nombre_departamento = model('departamentoModel')
-        ->select('nombredepartamento')
-        ->where('iddepartamento', $datos_empresa[0]['iddepartamento'])
-        ->first();
+        $nombre_departamento = model('departamentoModel')
+            ->select('nombredepartamento')
+            ->where('iddepartamento', $datos_empresa[0]['iddepartamento'])
+            ->first();
 
-    $fecha_y_hora_apertura = model('aperturaModel')
-        ->select('fecha_y_hora_apertura')
-        ->where('id', $id_apertura)
-        ->first();
+        $fecha_y_hora_apertura = model('aperturaModel')
+            ->select('fecha_y_hora_apertura')
+            ->where('id', $id_apertura)
+            ->first();
 
-    $fecha_cierre = model('cierreModel')
-        ->select('fecha_y_hora_cierre')
-        ->where('idapertura', $id_apertura)
-        ->first();
+        $fecha_cierre = model('cierreModel')
+            ->select('fecha_y_hora_cierre')
+            ->where('idapertura', $id_apertura)
+            ->first();
 
-    $fecha_y_hora_cierre = !empty($fecha_cierre['fecha_y_hora_cierre'])
-        ? $fecha_cierre['fecha_y_hora_cierre']
-        : date('Y-m-d H:i:s');
+        $fecha_y_hora_cierre = !empty($fecha_cierre['fecha_y_hora_cierre'])
+            ? $fecha_cierre['fecha_y_hora_cierre']
+            : date('Y-m-d H:i:s');
 
-    $id_inicial = model('pagosModel')->get_min_id_electronico($id_apertura);
-    $id_final = model('pagosModel')->get_max_id_electronico($id_apertura);
+        $id_inicial = model('pagosModel')->get_min_id_electronico($id_apertura);
+        $id_final = model('pagosModel')->get_max_id_electronico($id_apertura);
 
-    if (!empty($id_inicial[0]['id']) && !empty($id_final[0]['id'])) {
+        if (!empty($id_inicial[0]['id']) && !empty($id_final[0]['id'])) {
 
-        /*
+            /*
          * ---------------------------------------------------------
          * INFORMACIÓN DE REGISTROS
          * ---------------------------------------------------------
          */
 
-        $total_registros = model('pagosModel')->get_total_registros_electronicos(
-            $id_inicial[0]['id'],
-            $id_final[0]['id']
-        );
+            $total_registros = model('pagosModel')->get_total_registros_electronicos(
+                $id_inicial[0]['id'],
+                $id_final[0]['id']
+            );
 
-        $fecha_hora_inicial = model('facturaElectronicaModel')
-            ->select('fecha,hora')
-            ->where('id', $id_inicial[0]['id'])
-            ->first();
+            $fecha_hora_inicial = model('facturaElectronicaModel')
+                ->select('fecha,hora')
+                ->where('id', $id_inicial[0]['id'])
+                ->first();
 
-        $fecha_hora_final = model('facturaElectronicaModel')
-            ->select('fecha,hora')
-            ->where('id', $id_final[0]['id'])
-            ->first();
-
+            $fecha_hora_final = model('facturaElectronicaModel')
+                ->select('fecha,hora')
+                ->where('id', $id_final[0]['id'])
+                ->first();
+            /* 
         $numeroInicial = model('facturaElectronicaModel')
             ->select('numero')
             ->where('id', $id_inicial[0]['id'])
@@ -2086,612 +2086,614 @@ function imprimir_fiscal()
         $numeroFinal = model('facturaElectronicaModel')
             ->select('numero')
             ->where('id', $id_final[0]['id'])
-            ->first();
+            ->first(); */
 
-        $fecha_apertura = model('aperturaModel')
-            ->select('fecha')
-            ->where('id', $id_apertura)
-            ->first();
+            $registros = model('facturaElectronicaModel')->getInicialFinal($id_apertura);
 
-        $consecutivo_fiscal = model('consecutivoInformeModel')
-            ->select('numero')
-            ->where('id_apertura', $id_apertura)
-            ->first();
+            $fecha_apertura = model('aperturaModel')
+                ->select('fecha')
+                ->where('id', $id_apertura)
+                ->first();
 
-        /*
+            $consecutivo_fiscal = model('consecutivoInformeModel')
+                ->select('numero')
+                ->where('id_apertura', $id_apertura)
+                ->first();
+
+            /*
          * ---------------------------------------------------------
          * VENTAS - IVA
          * ---------------------------------------------------------
          */
 
-        $iva = model('pagosModel')->fiscal_iva(
-            $id_inicial[0]['id'],
-            $id_final[0]['id']
-        );
+            $iva = model('pagosModel')->fiscal_iva(
+                $id_inicial[0]['id'],
+                $id_final[0]['id']
+            );
 
-        $facturas = model('facturaElectronicaModel')->getFacturasTrasmitidas(
-            $id_inicial[0]['id'],
-            $id_final[0]['id']
-        );
+            $facturas = model('facturaElectronicaModel')->getFacturasTrasmitidas(
+                $id_inicial[0]['id'],
+                $id_final[0]['id']
+            );
 
-        $array_iva = [];
+            $array_iva = [];
 
-        foreach ($iva as $detalle) {
+            foreach ($iva as $detalle) {
 
-            $tarifa_iva = $detalle['valor_iva'];
+                $tarifa_iva = $detalle['valor_iva'];
 
-            $total_base = 0;
-            $total_iva = 0;
-            $total_venta = 0;
+                $total_base = 0;
+                $total_iva = 0;
+                $total_venta = 0;
 
-            foreach ($facturas as $keyFacturas) {
+                foreach ($facturas as $keyFacturas) {
 
-                $iva_factura = model('kardexModel')->get_iva_electronico(
-                    $keyFacturas['id'],
-                    $tarifa_iva
-                );
+                    $iva_factura = model('kardexModel')->get_iva_electronico(
+                        $keyFacturas['id'],
+                        $tarifa_iva
+                    );
 
-                $total_factura = model('kardexModel')->total_iva_electronico(
-                    $keyFacturas['id'],
-                    $tarifa_iva
-                );
+                    $total_factura = model('kardexModel')->total_iva_electronico(
+                        $keyFacturas['id'],
+                        $tarifa_iva
+                    );
 
-                if (!empty($iva_factura) && !empty($total_factura)) {
+                    if (!empty($iva_factura) && !empty($total_factura)) {
 
-                    $total_base += $total_factura[0]['total'] - $iva_factura[0]['iva'];
-                    $total_iva += $iva_factura[0]['iva'];
-                    $total_venta += $total_factura[0]['total'];
+                        $total_base += $total_factura[0]['total'] - $iva_factura[0]['iva'];
+                        $total_iva += $iva_factura[0]['iva'];
+                        $total_venta += $total_factura[0]['total'];
+                    }
                 }
+
+                $array_iva[] = [
+                    'tarifa_iva' => $tarifa_iva,
+                    'base' => $total_base,
+                    'total_iva' => $total_iva,
+                    'valor_venta' => $total_venta
+                ];
             }
 
-            $array_iva[] = [
-                'tarifa_iva' => $tarifa_iva,
-                'base' => $total_base,
-                'total_iva' => $total_iva,
-                'valor_venta' => $total_venta
-            ];
-        }
+            if (empty($array_iva)) {
+                $array_iva[] = [
+                    'tarifa_iva' => 0,
+                    'base' => 0,
+                    'total_iva' => 0,
+                    'valor_venta' => 0
+                ];
+            }
 
-        if (empty($array_iva)) {
-            $array_iva[] = [
-                'tarifa_iva' => 0,
-                'base' => 0,
-                'total_iva' => 0,
-                'valor_venta' => 0
-            ];
-        }
-
-        /*
+            /*
          * ---------------------------------------------------------
          * VENTAS - IMPOCONSUMO
          * ---------------------------------------------------------
          */
 
-        $ico = model('kardexModel')->fiscal_ico(
-            $id_inicial[0]['id'],
-            $id_final[0]['id']
-        );
+            $ico = model('kardexModel')->fiscal_ico(
+                $id_inicial[0]['id'],
+                $id_final[0]['id']
+            );
 
-        $array_ico = [];
+            $array_ico = [];
 
-        foreach ($ico as $detalle) {
+            foreach ($ico as $detalle) {
 
-            $tarifa_inc = $detalle['valor_ico'];
+                $tarifa_inc = $detalle['valor_ico'];
 
-            $total_base_inc = 0;
-            $total_inc = 0;
-            $total_venta_inc = 0;
+                $total_base_inc = 0;
+                $total_inc = 0;
+                $total_venta_inc = 0;
 
-            foreach ($facturas as $keyFacturas) {
+                foreach ($facturas as $keyFacturas) {
 
-                $inc_factura = model('kardexModel')->get_inc_electronico(
-                    $keyFacturas['id'],
-                    $tarifa_inc
-                );
+                    $inc_factura = model('kardexModel')->get_inc_electronico(
+                        $keyFacturas['id'],
+                        $tarifa_inc
+                    );
 
-                $total_factura_inc = model('kardexModel')->total_inc_electronico(
-                    $keyFacturas['id'],
-                    $tarifa_inc
-                );
+                    $total_factura_inc = model('kardexModel')->total_inc_electronico(
+                        $keyFacturas['id'],
+                        $tarifa_inc
+                    );
 
-                if (!empty($inc_factura) && !empty($total_factura_inc)) {
+                    if (!empty($inc_factura) && !empty($total_factura_inc)) {
 
-                    $total_base_inc += $total_factura_inc[0]['total'] - $inc_factura[0]['total'];
-                    $total_inc += $inc_factura[0]['total'];
-                    $total_venta_inc += $total_factura_inc[0]['total'];
+                        $total_base_inc += $total_factura_inc[0]['total'] - $inc_factura[0]['total'];
+                        $total_inc += $inc_factura[0]['total'];
+                        $total_venta_inc += $total_factura_inc[0]['total'];
+                    }
                 }
+
+                $array_ico[] = [
+                    'tarifa_ico' => $tarifa_inc,
+                    'base' => $total_base_inc,
+                    'total_ico' => $total_inc,
+                    'valor_venta' => $total_venta_inc
+                ];
             }
 
-            $array_ico[] = [
-                'tarifa_ico' => $tarifa_inc,
-                'base' => $total_base_inc,
-                'total_ico' => $total_inc,
-                'valor_venta' => $total_venta_inc
-            ];
-        }
+            if (empty($array_ico)) {
+                $array_ico[] = [
+                    'tarifa_ico' => 0,
+                    'base' => 0,
+                    'total_ico' => 0,
+                    'valor_venta' => 0
+                ];
+            }
 
-        if (empty($array_ico)) {
-            $array_ico[] = [
-                'tarifa_ico' => 0,
-                'base' => 0,
-                'total_ico' => 0,
-                'valor_venta' => 0
-            ];
-        }
-
-        /*
+            /*
          * ---------------------------------------------------------
          * TOTALES DE VENTAS
          * ---------------------------------------------------------
          */
 
-        $resultado = model('facturaElectronicaModel')
-            ->selectSum('total')
-            ->where('id_apertura', $id_apertura)
-            ->where('id_status', 2)
-            ->first();
+            $resultado = model('facturaElectronicaModel')
+                ->selectSum('total')
+                ->where('id_apertura', $id_apertura)
+                ->where('id_status', 2)
+                ->first();
 
-        $totalVentas = (float) ($resultado['total'] ?? 0);
+            $totalVentas = (float) ($resultado['total'] ?? 0);
 
-        /*
+            /*
          * ---------------------------------------------------------
          * DESCUENTOS COMERCIALES
          * ---------------------------------------------------------
          */
 
-        $id_facturas = model('facturaElectronicaModel')
-            ->select('id')
-            ->where('id_apertura', $id_apertura)
-            ->findAll();
+            $id_facturas = model('facturaElectronicaModel')
+                ->select('id')
+                ->where('id_apertura', $id_apertura)
+                ->findAll();
 
-        $temp_descuento = 0;
+            $temp_descuento = 0;
 
-        foreach ($id_facturas as $detalle_id) {
+            foreach ($id_facturas as $detalle_id) {
 
-            $descuentos = model('DescuentoModel')
-                ->getDescuento($detalle_id['id']);
+                $descuentos = model('DescuentoModel')
+                    ->getDescuento($detalle_id['id']);
 
-            $temp_descuento += (float) ($descuentos[0]['descuento'] ?? 0);
-        }
+                $temp_descuento += (float) ($descuentos[0]['descuento'] ?? 0);
+            }
 
-        /*
+            /*
          * ---------------------------------------------------------
          * INGRESOS PARA TERCEROS - PROPINAS
          * ---------------------------------------------------------
          */
 
-        $resultadoPropinas = model('pagosModel')
-            ->selectSum('propina')
-            ->where('id_apertura', $id_apertura)
-            ->first();
+            $resultadoPropinas = model('pagosModel')
+                ->selectSum('propina')
+                ->where('id_apertura', $id_apertura)
+                ->first();
 
-        $propinas = (float) ($resultadoPropinas['propina'] ?? 0);
+            $propinas = (float) ($resultadoPropinas['propina'] ?? 0);
 
-        /*
+            /*
          * ---------------------------------------------------------
          * DEVOLUCIONES
          * ---------------------------------------------------------
          */
 
-        $iva_devolucion = model('devolucionModel')->impuesto_iva($id_apertura);
-        $inc_devolucion = model('devolucionModel')->impuesto_inc($id_apertura);
-        $totalImpuestos = model('devolucionModel')->totalImpuestos($id_apertura);
+            $iva_devolucion = model('devolucionModel')->impuesto_iva($id_apertura);
+            $inc_devolucion = model('devolucionModel')->impuesto_inc($id_apertura);
+            $totalImpuestos = model('devolucionModel')->totalImpuestos($id_apertura);
 
-        $totalBaseDevolucionIva = 0;
-        $totalIvaDevolucion = 0;
-        $totalDevolucionIva = 0;
+            $totalBaseDevolucionIva = 0;
+            $totalIvaDevolucion = 0;
+            $totalDevolucionIva = 0;
 
-        foreach ($iva_devolucion as $detalle) {
+            foreach ($iva_devolucion as $detalle) {
 
-            $base = (float) ($detalle['base_gravable'] ?? 0);
-            $impuesto = (float) ($detalle['valor_iva'] ?? 0);
+                $base = (float) ($detalle['base_gravable'] ?? 0);
+                $impuesto = (float) ($detalle['valor_iva'] ?? 0);
 
-            $totalBaseDevolucionIva += $base;
-            $totalIvaDevolucion += $impuesto;
-            $totalDevolucionIva += $base + $impuesto;
-        }
+                $totalBaseDevolucionIva += $base;
+                $totalIvaDevolucion += $impuesto;
+                $totalDevolucionIva += $base + $impuesto;
+            }
 
-        $totalBaseDevolucionInc = 0;
-        $totalIncDevolucion = 0;
-        $totalDevolucionInc = 0;
+            $totalBaseDevolucionInc = 0;
+            $totalIncDevolucion = 0;
+            $totalDevolucionInc = 0;
 
-        foreach ($inc_devolucion as $detalle) {
+            foreach ($inc_devolucion as $detalle) {
 
-            $base = (float) ($detalle['base_gravable'] ?? 0);
-            $impuesto = (float) ($detalle['valor_ico'] ?? 0);
+                $base = (float) ($detalle['base_gravable'] ?? 0);
+                $impuesto = (float) ($detalle['valor_ico'] ?? 0);
 
-            $totalBaseDevolucionInc += $base;
-            $totalIncDevolucion += $impuesto;
-            $totalDevolucionInc += $base + $impuesto;
-        }
+                $totalBaseDevolucionInc += $base;
+                $totalIncDevolucion += $impuesto;
+                $totalDevolucionInc += $base + $impuesto;
+            }
 
-        $totalGeneralDevoluciones = $totalDevolucionIva + $totalDevolucionInc;
+            $totalGeneralDevoluciones = $totalDevolucionIva + $totalDevolucionInc;
 
-        $totalImpuesto = (float) ($totalImpuestos['inc'] ?? 0)
-            + (float) ($totalImpuestos['iva'] ?? 0);
+            $totalImpuesto = (float) ($totalImpuestos['inc'] ?? 0)
+                + (float) ($totalImpuestos['iva'] ?? 0);
 
-        /*
+            /*
          * ---------------------------------------------------------
          * FORMAS DE PAGO
          * ---------------------------------------------------------
          */
 
-        $pago = model('pagosModel')->total_formas_pago($id_apertura);
+            $pago = model('pagosModel')->total_formas_pago($id_apertura);
 
-        /*
+            /*
          * ---------------------------------------------------------
          * FUNCIONES DE FORMATO
          * ---------------------------------------------------------
          */
 
-        $anchoLinea = 48;
+            $anchoLinea = 48;
 
-        $imprimirTotal = function ($titulo, $valor) use ($printer) {
+            $imprimirTotal = function ($titulo, $valor) use ($printer) {
 
-            $printer->text(
-                str_pad($titulo, 24, " ", STR_PAD_RIGHT) .
-                    str_pad(
-                        "$" . number_format($valor, 0, ",", "."),
-                        24,
-                        " ",
-                        STR_PAD_LEFT
-                    ) .
-                    "\n"
-            );
-        };
+                $printer->text(
+                    str_pad($titulo, 24, " ", STR_PAD_RIGHT) .
+                        str_pad(
+                            "$" . number_format($valor, 0, ",", "."),
+                            24,
+                            " ",
+                            STR_PAD_LEFT
+                        ) .
+                        "\n"
+                );
+            };
 
-        $imprimirSeparador = function () use ($printer, $anchoLinea) {
-            $printer->text(str_repeat("-", $anchoLinea) . "\n");
-        };
+            $imprimirSeparador = function () use ($printer, $anchoLinea) {
+                $printer->text(str_repeat("-", $anchoLinea) . "\n");
+            };
 
-        /*
+            /*
          * ---------------------------------------------------------
          * IMPRESIÓN DE IMPUESTOS POR TARIFA
          * ---------------------------------------------------------
          */
 
-        $imprimirTarifa = function ($impuesto, $tarifa, $base, $valor) use (
-            $printer,
-            $imprimirTotal,
-            $imprimirSeparador
-        ) {
+            $imprimirTarifa = function ($impuesto, $tarifa, $base, $valor) use (
+                $printer,
+                $imprimirTotal,
+                $imprimirSeparador
+            ) {
 
-            $porcentaje = number_format((float) $tarifa, 2, ',', '.');
-            $porcentaje = rtrim(rtrim($porcentaje, '0'), ',');
+                $porcentaje = number_format((float) $tarifa, 2, ',', '.');
+                $porcentaje = rtrim(rtrim($porcentaje, '0'), ',');
 
-            $printer->setEmphasis(true);
-            $printer->text($impuesto . " " . $porcentaje . "%\n");
-            $printer->setEmphasis(false);
+                $printer->setEmphasis(true);
+                $printer->text($impuesto . " " . $porcentaje . "%\n");
+                $printer->setEmphasis(false);
 
-            $imprimirTotal("Base gravable:", $base);
-            $imprimirTotal("Valor " . $impuesto . ":", $valor);
+                $imprimirTotal("Base gravable:", $base);
+                $imprimirTotal("Valor " . $impuesto . ":", $valor);
 
-            $imprimirSeparador();
-        };
+                $imprimirSeparador();
+            };
 
-        /*
+            /*
          * ---------------------------------------------------------
          * ENCABEZADO
          * ---------------------------------------------------------
          */
 
-        $printer->setJustification(Printer::JUSTIFY_CENTER);
-        $printer->setTextSize(1, 1);
+            $printer->setJustification(Printer::JUSTIFY_CENTER);
+            $printer->setTextSize(1, 1);
 
-        $printer->text($datos_empresa[0]['nombrejuridicoempresa'] . "\n");
+            $printer->text($datos_empresa[0]['nombrejuridicoempresa'] . "\n");
 
-        $printer->text(
-            "NIT :" . $datos_empresa[0]['nitempresa'] .
-                "-" . $datos_empresa[0]['dv'] . "\n"
-        );
+            $printer->text(
+                "NIT :" . $datos_empresa[0]['nitempresa'] .
+                    "-" . $datos_empresa[0]['dv'] . "\n"
+            );
 
-        $printer->text(
-            $datos_empresa[0]['direccionempresa'] .
-                " " . $nombre_ciudad['nombreciudad'] .
-                " " . $nombre_departamento['nombredepartamento'] . "\n"
-        );
+            $printer->text(
+                $datos_empresa[0]['direccionempresa'] .
+                    " " . $nombre_ciudad['nombreciudad'] .
+                    " " . $nombre_departamento['nombredepartamento'] . "\n"
+            );
 
-        $printer->text($regimen['descripcion'] . "\n\n");
+            $printer->text($regimen['descripcion'] . "\n\n");
 
-        $hora_inicial = DateTime::createFromFormat(
-            'H:i:s',
-            $fecha_hora_inicial['hora']
-        )->format('g:i A');
+            $hora_inicial = DateTime::createFromFormat(
+                'H:i:s',
+                $fecha_hora_inicial['hora']
+            )->format('g:i A');
 
-        $hora_final = DateTime::createFromFormat(
-            'H:i:s',
-            $fecha_hora_final['hora']
-        )->format('g:i A');
+            $hora_final = DateTime::createFromFormat(
+                'H:i:s',
+                $fecha_hora_final['hora']
+            )->format('g:i A');
 
-        $printer->setEmphasis(true);
-        $printer->text("*** INFORME FISCAL DE VENTAS ***\n\n");
-        $printer->setEmphasis(false);
+            $printer->setEmphasis(true);
+            $printer->text("*** INFORME FISCAL DE VENTAS ***\n\n");
+            $printer->setEmphasis(false);
 
-        $printer->setJustification(Printer::JUSTIFY_LEFT);
+            $printer->setJustification(Printer::JUSTIFY_LEFT);
 
-        $printer->text("Informe N°       : " . ($consecutivo_fiscal['numero'] ?? '') . "\n");
-        $printer->text("Fecha            : " . ($fecha_apertura['fecha'] ?? '') . "\n");
+            $printer->text("Informe N°       : " . ($consecutivo_fiscal['numero'] ?? '') . "\n");
+            $printer->text("Fecha            : " . ($fecha_apertura['fecha'] ?? '') . "\n");
 
-        $printer->text(
-            "Registro inicial : " .
-                ($numeroInicial['numero'] ?? '') . " " .
-                $fecha_hora_inicial['fecha'] . " " .
-                $hora_inicial . "\n"
-        );
+            $printer->text(
+                "Registro inicial : " .
+                    ($registros[0]['numero_inicial'] ?? '') . " " .
+                    $fecha_hora_inicial['fecha'] . " " .
+                    $hora_inicial . "\n"
+            );
 
-        $printer->text(
-            "Registro final   : " .
-                ($numeroFinal['numero'] ?? '') . " " .
-                $fecha_hora_final['fecha'] . " " .
-                $hora_final . "\n"
-        );
+            $printer->text(
+                "Registro final   : " .
+                    ($registros[0]['numero_final'] ?? '') . " " .
+                    $fecha_hora_final['fecha'] . " " .
+                    $hora_final . "\n"
+            );
 
-        $printer->text("Total registros  : " . ($total_registros[0]['id'] ?? 0) . "\n");
-        $printer->text("Fecha generacion : " . date('Y-m-d H:i:s') . "\n");
-        $printer->text("Usuario          : " . ($nombreUsuario['nombresusuario_sistema'] ?? '') . "\n\n");
+            $printer->text("Total registros  : " . ($total_registros[0]['id'] ?? 0) . "\n");
+            $printer->text("Fecha generacion : " . date('Y-m-d H:i:s') . "\n");
+            $printer->text("Usuario          : " . ($nombreUsuario['nombresusuario_sistema'] ?? '') . "\n\n");
 
-        /*
+            /*
          * ---------------------------------------------------------
          * RESUMEN DE VENTAS POR TARIFA
          * ---------------------------------------------------------
          */
 
-        $totalBaseIva = array_sum(array_column($array_iva, 'base'));
-        $totalValorIva = array_sum(array_column($array_iva, 'total_iva'));
+            $totalBaseIva = array_sum(array_column($array_iva, 'base'));
+            $totalValorIva = array_sum(array_column($array_iva, 'total_iva'));
 
-        $totalBaseInc = array_sum(array_column($array_ico, 'base'));
-        $totalValorInc = array_sum(array_column($array_ico, 'total_ico'));
+            $totalBaseInc = array_sum(array_column($array_ico, 'base'));
+            $totalValorInc = array_sum(array_column($array_ico, 'total_ico'));
 
-        $printer->setEmphasis(true);
-        $printer->setJustification(Printer::JUSTIFY_CENTER);
-        $printer->text("RESUMEN DE VENTAS\n");
-        $printer->setJustification(Printer::JUSTIFY_LEFT);
-        $printer->setEmphasis(false);
+            $printer->setEmphasis(true);
+            $printer->setJustification(Printer::JUSTIFY_CENTER);
+            $printer->text("RESUMEN DE VENTAS\n");
+            $printer->setJustification(Printer::JUSTIFY_LEFT);
+            $printer->setEmphasis(false);
 
-        $imprimirSeparador();
+            $imprimirSeparador();
 
-        /*
+            /*
          * ---------------------------------------------------------
          * IVA POR PORCENTAJE
          * ---------------------------------------------------------
          */
 
-        $printer->setEmphasis(true);
-        $printer->text("VENTAS GRAVADAS CON IVA\n");
-        $printer->setEmphasis(false);
+            $printer->setEmphasis(true);
+            $printer->text("VENTAS GRAVADAS CON IVA\n");
+            $printer->setEmphasis(false);
 
-        foreach ($array_iva as $detalle) {
+            foreach ($array_iva as $detalle) {
 
-            $imprimirTarifa(
-                "IVA",
-                $detalle['tarifa_iva'],
-                $detalle['base'],
-                $detalle['total_iva']
-            );
-        }
+                $imprimirTarifa(
+                    "IVA",
+                    $detalle['tarifa_iva'],
+                    $detalle['base'],
+                    $detalle['total_iva']
+                );
+            }
 
-        $printer->setEmphasis(true);
-        $imprimirTotal("TOTAL BASE IVA:", $totalBaseIva);
-        $imprimirTotal("TOTAL IVA:", $totalValorIva);
-        $printer->setEmphasis(false);
+            $printer->setEmphasis(true);
+            $imprimirTotal("TOTAL BASE IVA:", $totalBaseIva);
+            $imprimirTotal("TOTAL IVA:", $totalValorIva);
+            $printer->setEmphasis(false);
 
-        $imprimirSeparador();
+            $imprimirSeparador();
 
-        /*
+            /*
          * ---------------------------------------------------------
          * IMPOCONSUMO POR PORCENTAJE
          * ---------------------------------------------------------
          */
 
-        $printer->setEmphasis(true);
-        $printer->text("VENTAS GRAVADAS CON IMPOCONSUMO\n");
-        $printer->setEmphasis(false);
+            $printer->setEmphasis(true);
+            $printer->text("VENTAS GRAVADAS CON IMPOCONSUMO\n");
+            $printer->setEmphasis(false);
 
-        foreach ($array_ico as $detalle) {
+            foreach ($array_ico as $detalle) {
 
-            $imprimirTarifa(
-                "ICO",
-                $detalle['tarifa_ico'],
-                $detalle['base'],
-                $detalle['total_ico']
-            );
-        }
+                $imprimirTarifa(
+                    "ICO",
+                    $detalle['tarifa_ico'],
+                    $detalle['base'],
+                    $detalle['total_ico']
+                );
+            }
 
-        $printer->setEmphasis(true);
-        $imprimirTotal("TOTAL BASE ICO:", $totalBaseInc);
-        $imprimirTotal("TOTAL ICO:", $totalValorInc);
-        $printer->setEmphasis(false);
+            $printer->setEmphasis(true);
+            $imprimirTotal("TOTAL BASE ICO:", $totalBaseInc);
+            $imprimirTotal("TOTAL ICO:", $totalValorInc);
+            $printer->setEmphasis(false);
 
-        $imprimirSeparador();
+            $imprimirSeparador();
 
-        /*
+            /*
          * ---------------------------------------------------------
          * TOTAL VENTAS
          * ---------------------------------------------------------
          */
 
-        $printer->setEmphasis(true);
-        $imprimirTotal("TOTAL VENTAS:", $totalVentas);
-        $printer->setEmphasis(false);
+            $printer->setEmphasis(true);
+            $imprimirTotal("TOTAL VENTAS:", $totalVentas);
+            $printer->setEmphasis(false);
 
-        /*
+            /*
          * ---------------------------------------------------------
          * DESCUENTOS COMERCIALES
          * ---------------------------------------------------------
          */
 
-        $printer->text("\n");
+            $printer->text("\n");
 
-        $printer->setEmphasis(true);
-        $printer->setJustification(Printer::JUSTIFY_CENTER);
-        $printer->text("DESCUENTOS COMERCIALES\n");
-        $printer->setJustification(Printer::JUSTIFY_LEFT);
-        $printer->setEmphasis(false);
+            $printer->setEmphasis(true);
+            $printer->setJustification(Printer::JUSTIFY_CENTER);
+            $printer->text("DESCUENTOS COMERCIALES\n");
+            $printer->setJustification(Printer::JUSTIFY_LEFT);
+            $printer->setEmphasis(false);
 
-        $imprimirSeparador();
+            $imprimirSeparador();
 
-        $imprimirTotal("TOTAL DESCUENTOS:", $temp_descuento);
+            $imprimirTotal("TOTAL DESCUENTOS:", $temp_descuento);
 
-        $imprimirSeparador();
+            $imprimirSeparador();
 
-        /*
+            /*
          * ---------------------------------------------------------
          * INGRESOS PARA TERCEROS
          * ---------------------------------------------------------
          */
 
-        $printer->text("\n");
+            $printer->text("\n");
 
-        $printer->setEmphasis(true);
-        $printer->setJustification(Printer::JUSTIFY_CENTER);
-        $printer->text("INGRESOS PARA TERCEROS\n");
-        $printer->setJustification(Printer::JUSTIFY_LEFT);
-        $printer->setEmphasis(false);
+            $printer->setEmphasis(true);
+            $printer->setJustification(Printer::JUSTIFY_CENTER);
+            $printer->text("INGRESOS PARA TERCEROS\n");
+            $printer->setJustification(Printer::JUSTIFY_LEFT);
+            $printer->setEmphasis(false);
 
-        $imprimirSeparador();
+            $imprimirSeparador();
 
-        $printer->text("Propinas recaudadas\n");
-        $printer->text("Valores correspondientes a terceros.\n");
+            $printer->text("Propinas recaudadas\n");
+            $printer->text("Valores correspondientes a terceros.\n");
 
-        $printer->setEmphasis(true);
-        $imprimirTotal("TOTAL PROPINAS:", $propinas);
-        $printer->setEmphasis(false);
+            $printer->setEmphasis(true);
+            $imprimirTotal("TOTAL PROPINAS:", $propinas);
+            $printer->setEmphasis(false);
 
-        $imprimirSeparador();
+            $imprimirSeparador();
 
-        /*
+            /*
          * ---------------------------------------------------------
          * DEVOLUCIONES
          * ---------------------------------------------------------
          */
 
-        $printer->text("\n");
+            $printer->text("\n");
 
-        $printer->setEmphasis(true);
-        $printer->setJustification(Printer::JUSTIFY_CENTER);
-        $printer->text("RESUMEN DE DEVOLUCIONES\n");
-        $printer->setJustification(Printer::JUSTIFY_LEFT);
-        $printer->setEmphasis(false);
+            $printer->setEmphasis(true);
+            $printer->setJustification(Printer::JUSTIFY_CENTER);
+            $printer->text("RESUMEN DE DEVOLUCIONES\n");
+            $printer->setJustification(Printer::JUSTIFY_LEFT);
+            $printer->setEmphasis(false);
 
-        $imprimirSeparador();
+            $imprimirSeparador();
 
-        $printer->text("IVA EN DEVOLUCIONES\n");
-        $imprimirTotal("Base gravable:", $totalBaseDevolucionIva);
-        $imprimirTotal("Valor IVA:", $totalIvaDevolucion);
-        $imprimirTotal("Total devoluciones IVA:", $totalDevolucionIva);
+            $printer->text("IVA EN DEVOLUCIONES\n");
+            $imprimirTotal("Base gravable:", $totalBaseDevolucionIva);
+            $imprimirTotal("Valor IVA:", $totalIvaDevolucion);
+            $imprimirTotal("Total devoluciones IVA:", $totalDevolucionIva);
 
-        $imprimirSeparador();
+            $imprimirSeparador();
 
-        $printer->text("IMPOCONSUMO EN DEVOLUCIONES\n");
-        $imprimirTotal("Base gravable:", $totalBaseDevolucionInc);
-        $imprimirTotal("Valor INC:", $totalIncDevolucion);
-        $imprimirTotal("Total devoluciones INC:", $totalDevolucionInc);
+            $printer->text("IMPOCONSUMO EN DEVOLUCIONES\n");
+            $imprimirTotal("Base gravable:", $totalBaseDevolucionInc);
+            $imprimirTotal("Valor INC:", $totalIncDevolucion);
+            $imprimirTotal("Total devoluciones INC:", $totalDevolucionInc);
 
-        $imprimirSeparador();
+            $imprimirSeparador();
 
-        $printer->setEmphasis(true);
-        $imprimirTotal("TOTAL DEVOLUCIONES:", $totalGeneralDevoluciones);
-        $imprimirTotal("TOTAL IMPUESTOS:", $totalImpuesto);
-        $printer->setEmphasis(false);
+            $printer->setEmphasis(true);
+            $imprimirTotal("TOTAL DEVOLUCIONES:", $totalGeneralDevoluciones);
+            $imprimirTotal("TOTAL IMPUESTOS:", $totalImpuesto);
+            $printer->setEmphasis(false);
 
-        /*
+            /*
          * ---------------------------------------------------------
          * FORMAS DE PAGO
          * ---------------------------------------------------------
          */
 
-        $printer->text("\n");
+            $printer->text("\n");
 
-        $printer->setEmphasis(true);
-        $printer->setJustification(Printer::JUSTIFY_CENTER);
-        $printer->text("FORMAS DE PAGO\n");
-        $printer->setJustification(Printer::JUSTIFY_LEFT);
-        $printer->setEmphasis(false);
+            $printer->setEmphasis(true);
+            $printer->setJustification(Printer::JUSTIFY_CENTER);
+            $printer->text("FORMAS DE PAGO\n");
+            $printer->setJustification(Printer::JUSTIFY_LEFT);
+            $printer->setEmphasis(false);
 
-        $imprimirSeparador();
+            $imprimirSeparador();
 
-        $colNombre = 32;
-        $colValor = 16;
-
-        $printer->text(
-            str_pad("MEDIO DE PAGO", $colNombre, " ", STR_PAD_RIGHT) .
-                str_pad("VALOR", $colValor, " ", STR_PAD_LEFT) .
-                "\n"
-        );
-
-        $imprimirSeparador();
-
-        foreach ($pago as $keyPago) {
-
-            $nombre_comercial = model('medioPagoModel')->getNombre(
-                $keyPago['medio_pago']
-            );
-
-            $total = model('medioPagoModel')->getTotal(
-                $keyPago['medio_pago'],
-                $id_apertura
-            );
-
-            $nombreTexto = $nombre_comercial[0]['nombre_comercial'] ?? '';
-            $valorTotal = (float) ($total[0]['total'] ?? 0);
-
-            $nombreTexto = mb_strimwidth(
-                $nombreTexto,
-                0,
-                $colNombre,
-                '',
-                'UTF-8'
-            );
+            $colNombre = 32;
+            $colValor = 16;
 
             $printer->text(
-                str_pad($nombreTexto, $colNombre, " ", STR_PAD_RIGHT) .
+                str_pad("MEDIO DE PAGO", $colNombre, " ", STR_PAD_RIGHT) .
+                    str_pad("VALOR", $colValor, " ", STR_PAD_LEFT) .
+                    "\n"
+            );
+
+            $imprimirSeparador();
+
+            foreach ($pago as $keyPago) {
+
+                $nombre_comercial = model('medioPagoModel')->getNombre(
+                    $keyPago['medio_pago']
+                );
+
+                $total = model('medioPagoModel')->getTotal(
+                    $keyPago['medio_pago'],
+                    $id_apertura
+                );
+
+                $nombreTexto = $nombre_comercial[0]['nombre_comercial'] ?? '';
+                $valorTotal = (float) ($total[0]['total'] ?? 0);
+
+                $nombreTexto = mb_strimwidth(
+                    $nombreTexto,
+                    0,
+                    $colNombre,
+                    '',
+                    'UTF-8'
+                );
+
+                $printer->text(
+                    str_pad($nombreTexto, $colNombre, " ", STR_PAD_RIGHT) .
+                        str_pad(
+                            "$" . number_format($valorTotal, 0, ",", "."),
+                            $colValor,
+                            " ",
+                            STR_PAD_LEFT
+                        ) .
+                        "\n"
+                );
+            }
+
+            $imprimirSeparador();
+
+            $totalFormasPago = model('medioPagoModel')->getTotalFormas($id_apertura);
+            $totalValor = (float) ($totalFormasPago[0]['total'] ?? 0);
+
+            $printer->setEmphasis(true);
+
+            $printer->text(
+                str_pad("TOTAL FORMAS DE PAGO", $colNombre, " ", STR_PAD_RIGHT) .
                     str_pad(
-                        "$" . number_format($valorTotal, 0, ",", "."),
+                        "$" . number_format($totalValor, 0, ",", "."),
                         $colValor,
                         " ",
                         STR_PAD_LEFT
                     ) .
                     "\n"
             );
-        }
 
-        $imprimirSeparador();
+            $printer->setEmphasis(false);
 
-        $totalFormasPago = model('medioPagoModel')->getTotalFormas($id_apertura);
-        $totalValor = (float) ($totalFormasPago[0]['total'] ?? 0);
-
-        $printer->setEmphasis(true);
-
-        $printer->text(
-            str_pad("TOTAL FORMAS DE PAGO", $colNombre, " ", STR_PAD_RIGHT) .
-                str_pad(
-                    "$" . number_format($totalValor, 0, ",", "."),
-                    $colValor,
-                    " ",
-                    STR_PAD_LEFT
-                ) .
-                "\n"
-        );
-
-        $printer->setEmphasis(false);
-
-        /*
+            /*
          * ---------------------------------------------------------
          * FINALIZAR IMPRESIÓN
          * ---------------------------------------------------------
          */
 
-        $printer->feed(1);
-        $printer->cut();
-        $printer->close();
+            $printer->feed(1);
+            $printer->cut();
+            $printer->close();
 
-        $returnData = [
-            "resultado" => 1
-        ];
+            $returnData = [
+                "resultado" => 1
+            ];
 
-        echo json_encode($returnData);
+            echo json_encode($returnData);
+        }
     }
-}
 
 
 

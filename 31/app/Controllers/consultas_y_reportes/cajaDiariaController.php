@@ -1137,7 +1137,7 @@ class cajaDiariaController extends BaseController
     {
 
         $truncate = model('reporteProductoModel')->truncate();
-        // $id_apertura = 851;
+        // $id_apertura = 772;
         $id_apertura = $this->request->getPost('id_apertura');
 
 
@@ -1170,7 +1170,7 @@ class cajaDiariaController extends BaseController
         $categorias = model('kardexModel')->get_categorias($id_apertura);
 
 
-
+        
         foreach ($productos_distinct as $detalle) {
 
             $total = model('kardexModel')->get_total($id_apertura, $detalle['valor_unitario'], $detalle['codigo']);
@@ -2008,7 +2008,7 @@ class cajaDiariaController extends BaseController
     {
 
         $id_apertura = $this->request->getPost('id_apertura');
-        //$id_apertura = 1496;
+        //$id_apertura = 789;
 
         //$id_apertura = 1417;
         //$id_apertura = 79;
@@ -2079,6 +2079,7 @@ class cajaDiariaController extends BaseController
             $numeroInicial = model('facturaElectronicaModel')->select('numero')->where('id', $id_inicial[0]['id'])->first();
             $numeroFinal = model('facturaElectronicaModel')->select('numero')->where('id', $id_final[0]['id'])->first();
 
+            $registros= model('facturaElectronicaModel')->getInicialFinal($id_apertura);
 
 
             /**
@@ -2209,8 +2210,10 @@ class cajaDiariaController extends BaseController
                     "direccion" => $datos_empresa[0]['direccionempresa'],
                     "nombre_ciudad" => $nombre_ciudad['nombreciudad'],
                     "nombre_departamento" => $nombre_departamento['nombredepartamento'],
-                    "registro_inicial" => $numeroInicial['numero'], // "registro_final" => $registro_final[0]['id'],
-                    "registro_final" => $numeroFinal['numero'],
+                    //"registro_inicial" => $numeroInicial['numero'], // "registro_final" => $registro_final[0]['id'],
+                    "registro_inicial" => $registros[0]['numero_inicial'], // "registro_final" => $registro_final[0]['id'],
+                    //"registro_final" => $numeroFinal['numero'],
+                    "registro_final" => $registros[0]['numero_final'],
                     "total_registros" => $total_registros[0]['id'],
                     "iva" => $array_iva,
                     "ico" => $array_ico,
