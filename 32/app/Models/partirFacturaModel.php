@@ -92,4 +92,11 @@ class partirFacturaModel extends Model
         ");
         return $datos->getResultArray();
     }
+    public function get_descuento($id_factura)
+    {
+        $datos = $this->db->query("
+            select valor from documento_electronico_descuento where id_de=$id_factura
+        ");
+        return $datos->getResultArray();
+    }
 }

@@ -192,6 +192,7 @@ $routes->group('impresora', ['namespace' => 'App\Controllers\impresora', 'filter
     $routes->post('actualizarEstadoLicencia', 'impresoraController::actualizarEstadoLicencia');
     $routes->post('actualizarEstadoConsumo', 'impresoraController::actualizarEstadoConsumo');
     $routes->post('eliminar', 'impresoraController::eliminar');
+    $routes->post('actualizar_ancho_papel', 'impresoraController::actualizar_ancho_papel');
 });
 
 $routes->group('categoria', ['namespace' => 'App\Controllers\categoria', 'filter' => \App\Filters\Auth::class], function ($routes) {
@@ -631,6 +632,7 @@ $routes->group('pedidos', ['namespace' => 'App\Controllers\pedidos', 'filter' =>
     $routes->post('actualizarPrefactura', 'PartirFactura::actualizarPrefactura');
     $routes->post('actualizarCantidad', 'PartirFactura::actualizarCantidad');
     $routes->post('imprimir_op', 'Imprimir::imprimir_op');
+    $routes->post('validar_factura', 'PartirFactura::validar_factura');
 });
 
 $routes->group('inventario', ['namespace' => 'App\Controllers\pedidos', 'filter' => \App\Filters\Auth::class], function ($routes) {

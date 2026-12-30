@@ -108,7 +108,7 @@ class impresoraController extends BaseController
             ->where('id_impresora', $id_impresora)
             ->countAllResults();
 
-            
+
 
         if ($existePreCuenta > 0) {
 
@@ -178,5 +178,28 @@ class impresoraController extends BaseController
         ];
 
         $update = model('estadoPagoConsumoModel')->set($data)->update();
+    }
+
+
+    public function actualizar_ancho_papel()
+    {
+        $datos = $this->request->getJSON();
+
+        $ancho_papel = $datos->ancho_papel ?? null;
+
+        $data = [
+            'ancho_papel' => $ancho_papel
+        ];
+
+        $update = model('configuracionPedidoModel')
+            ->set($data)
+            ->update();
+
+        return $this->response->setJSON([
+            'success' => $update,
+            'message' => $update
+                ? 'Ancho de papel actualizado correctamente.'
+                : 'No fue posible actualizar el ancho de papel.'
+        ]);
     }
 }

@@ -63,7 +63,7 @@ class configuracionPedidoModel extends Model
         'propina_auto',
         'propina_manual',
         'titulo_pedido',
-        'lista_precios_moviles','descuento_producto','boton_descuento'
+        'lista_precios_moviles','descuento_producto','boton_descuento','ancho_papel'
     ];
 
     public function reporte_hotel($id_apertura)

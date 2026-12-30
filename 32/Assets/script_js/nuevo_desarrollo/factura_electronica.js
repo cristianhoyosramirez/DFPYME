@@ -355,7 +355,7 @@ let Error = { error: "" };
 
 
 
-async function sendInvoice(iddoc) {
+/* async function sendInvoice(iddoc) {
     invoice.id = iddoc;
     $("#id_de_factura").val(iddoc);
     $("#barra_progreso").modal("show");
@@ -389,10 +389,7 @@ async function sendInvoice(iddoc) {
         $("#texto_dian").html(invoice.order_reference + ' ' + invoice.dian_status);
 
 
-        /*  table = $('#consulta_ventas').DataTable();
-         if (table) {
-             table.draw();
-         } */
+       
 
     }
     else if (response.status === 400) {   // Advertencia
@@ -417,4 +414,140 @@ async function sendInvoice(iddoc) {
         $("#id_factura").val(iddoc);
     }
 
+} */
+
+
+
+async function sendInvoice(iddoc) {
+
+    // ==========================================
+    // VALIDACIÓN PREVIA
+    // ==========================================
+
+    const validar = await validarFactura(iddoc);
+
+
+
+    // Si la validación devuelve false, detener el proceso
+    if (validar !== true) {
+        return;
+    }
+
+    // ==========================================
+    // PROCESO DE ENVÍO A LA DIAN
+    // ==========================================
+
+    invoice.id = iddoc;
+
+    $("#id_de_factura").val(iddoc);
+    $("#barra_progreso").modal("show");
+    $("#barra_de_progreso").show();
+    $("#respuesta_de_dian").html('Esperando respuesta DIAN');
+    $("#texto_dian").html('');
+    $("#opciones_dian").hide();
+
+    let ip = document.getElementById('ip').value;
+
+    //let url = new URL("http://localhost:5000/api/Invoice/id");
+    let url = new URL("http://" + ip + ":5000/api/Invoice/id");
+    //let url = new URL("http://localhost:3000/api2");
+
+    url.search = new URLSearchParams({ id: iddoc });
+
+    const response = await fetch(url, { method: "GET" });
+    const data = await response.json();
+
+    if (response.status === 200) {
+
+        invoice = JSON.parse(JSON.stringify(data, null, 2));
+
+        //alert('Fact No ' + invoice.id + ' ' + invoice.order_reference + ' ' + invoice.dian_status);
+        //console.log('Fact No ' + invoice.order_reference + ' ' + invoice.dian_status);
+
+        // $("#barra_progreso").modal("hide");
+        //$("#id_factura").val(invoice.id);
+
+        $("#id_factura").val(iddoc);
+        $("#barra_de_progreso").hide();
+        $("#opciones_dian").hide();
+        $("#error_dian").hide();
+        $("#respuesta_dian").show();
+        $("#opciones_dian").show();
+
+        $("#texto_dian").html(invoice.order_reference + ' ' + invoice.dian_status);
+
+        /*
+        table = $('#consulta_ventas').DataTable();
+
+        if (table) {
+            table.draw();
+        }
+        */
+
+    } else if (response.status === 400) {
+
+        // Advertencia
+        erroresp = JSON.parse(JSON.stringify(data, null, 2));
+
+        //console.log(erroresp.errors[0].error);
+        //alert(erroresp.errors[0].error);
+
+        $("#barra_de_progreso").hide();
+        $("#respuesta_dian").show();
+        $("#error_dian").show();
+        $("#texto_dian").html(erroresp.errors[0].error);
+
+        //$("#id_factura").val(invoice.id);
+        $("#id_factura").val(iddoc);
+
+    } else {
+
+        // Error API
+        Error = JSON.parse(JSON.stringify(data, null, 2));
+
+        //alert(Error.error);
+
+        $("#barra_de_progreso").hide();
+        $("#respuesta_dian").show();
+        $("#error_dian").show();
+
+        $("#texto_dian").html(
+            'Respuesta DIAN: ' + (Error.error || 'Error al procesar la factura')
+        );
+
+        //$("#id_factura").val(invoice.id);
+        $("#id_factura").val(iddoc);
+    }
+}
+
+
+async function validarFactura(iddoc) {
+
+    try {
+
+        const response = await fetch($("#url").val() + "/pedidos/validar_factura", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Requested-With": "XMLHttpRequest"
+            },
+            body: JSON.stringify({
+                id: iddoc
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            return false;
+        }
+
+        return data.validar === true;
+
+    } catch (error) {
+
+        console.error("Error al validar la factura:", error);
+        return false;
+
+    }
 }

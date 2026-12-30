@@ -1273,7 +1273,6 @@ class Imprimir extends BaseController
     {
 
         $imp = new impresion();
-
         $id_factura = $this->request->getPost('id_factura');
         //$id_factura = 32;
 

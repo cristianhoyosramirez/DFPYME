@@ -31,9 +31,9 @@ class itemFacturaElectronicaModel extends Model
 
     function set_item_factura($id_factura, $codigo_interno, $nombre_producto, $cantidad, $costo, $iva, $ico, $precio_unitario, $total)
     {
-        $inventario=model('inventarioModel')->select('cantidad_inventario')->where('codigointernoproducto',$codigo_interno)->first();
+        $inventario = model('inventarioModel')->select('cantidad_inventario')->where('codigointernoproducto', $codigo_interno)->first();
 
-    
+
         $data = [
             'id_de' => $id_factura,
             'numero' => 1,
@@ -45,13 +45,13 @@ class itemFacturaElectronicaModel extends Model
             'iva' => $iva,
             'ic' => 0,
             'icn' => $ico,
-            'precio_unitario' => round($precio_unitario,1), // valor antes de impuestos 
+            'precio_unitario' => round($precio_unitario, 1), // valor antes de impuestos 
             'neto' => $total,
-            'total' => $total*$cantidad,
+            'total' => $total * $cantidad,
             'code_standar' => $codigo_interno,
             'item_standar' => '999',
-            'inventario_anterior'=>$inventario['cantidad_inventario'],
-            'inventario_actual'=>$inventario['cantidad_inventario']-$cantidad
+            'inventario_anterior' => $inventario['cantidad_inventario'],
+            'inventario_actual' => $inventario['cantidad_inventario'] - $cantidad
 
         ];
 
@@ -71,8 +71,8 @@ class itemFacturaElectronicaModel extends Model
          ");
         return $datos->getResultArray();
     }
-    public function getProducto($idInicial,$idFinal)
-    { 
+    public function getProducto($idInicial, $idFinal)
+    {
         $datos = $this->db->query("
            SELECT
             codigo,
@@ -100,7 +100,7 @@ class itemFacturaElectronicaModel extends Model
     }
 
     public function getProductosFe($id_factura)
-    { 
+    {
         $datos = $this->db->query("
 
     
@@ -113,5 +113,16 @@ class itemFacturaElectronicaModel extends Model
 
          ");
         return $datos->getResultArray();
+    }
+
+    public function actualizarDescuento($id_factura, $valor)
+    {
+        $datos = $this->db->query("
+
+    
+            update documento_electronico_descuento  set valor= $valor where id_de = $id_factura
+
+         ");
+        //return $datos->getResultArray();
     }
 }

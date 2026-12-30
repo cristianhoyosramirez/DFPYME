@@ -205,7 +205,7 @@ class FacturaElectronica extends BaseController
 
             $ultimo_id = $ultimo_id['id'];
 
-            $descuento_factura = model('DescuentoModel')->documento_electronico_descuento($ultimo_id , $concepto_descuento, $valor_descuento);
+            $descuento_factura = model('DescuentoModel')->documento_electronico_descuento($ultimo_id, $concepto_descuento, $valor_descuento);
 
             //var_dump($insercion); exit();
 
@@ -932,7 +932,7 @@ class FacturaElectronica extends BaseController
                     if ($transaccion > 0) {
                         $insert_transaccion = model('FacturaElectronicaformaPago')->insert($forma_pago_transaccion);
                     }
-                    $mesas = model('mesasModel')->where('estado',0)->orderBy('id', 'ASC')->findAll();
+                    $mesas = model('mesasModel')->where('estado', 0)->orderBy('id', 'ASC')->findAll();
                     $productos_pedido = model('productoPedidoModel')->producto_pedido($numero_pedido['id']);
 
 
@@ -943,6 +943,53 @@ class FacturaElectronica extends BaseController
                     $borrar = $model->truncate();
 
                     $total_ventas_electronicas = model('pagosModel')->get_total_ventas_electronicas($id_apertura['numero']);
+
+                
+                    if ($imprime_boucher['imp_comprobante_transferencia'] == 1) {
+
+                        $pagosModel = model('pagosModel');
+                        $ultimoPago = $pagosModel->orderBy('id', 'DESC')->first();
+
+                        if (!empty($ultimoPago)) {
+
+                            $idUlt = $ultimoPago['id'];
+
+                            $movimientos_transaccion = $pagosModel->pagoTransferencia($idUlt);
+                            $movimientos_efectivo    = $pagosModel->pago_efectivo($idUlt);
+
+                            // Valores por defecto
+                            $efectivo = 0;
+                            $total_efectivo = 0;
+
+                            // Si existe un pago en efectivo
+                            if (
+                                !empty($movimientos_efectivo) &&
+                                isset($movimientos_efectivo[0]['recibido_efectivo'])
+                            ) {
+                                $efectivo = $movimientos_efectivo[0]['recibido_efectivo'];
+                                $total_efectivo = $movimientos_efectivo[0]['recibido_efectivo'];
+                            }
+
+                            // Si existe un pago por transferencia
+                            if (
+                                !empty($movimientos_transaccion) &&
+                                isset($movimientos_transaccion[0]['recibido_transferencia']) &&
+                                $movimientos_transaccion[0]['recibido_transferencia'] > 0
+                            ) {
+
+                                $imp = new impresion();
+
+                                // $imp->imprimir_comprobnate_transferencia($idUlt);
+
+                                $imp->imprimirComprobnateTransferencia(
+                                    $idUlt,
+                                    $movimientos_transaccion[0]['recibido_transferencia'],
+                                    $efectivo,
+                                    $total_efectivo
+                                );
+                            }
+                        }
+                    }
 
 
                     $returnData = array(

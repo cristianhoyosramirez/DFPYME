@@ -588,4 +588,68 @@ class PartirFactura extends BaseController
             ]);
         }
     }
+
+
+    public function validar_factura()
+    {
+        $datos = $this->request->getJSON(true);
+
+        //$id_factura = 13918; // 
+        $id_factura = $datos['id'] ?? null;
+
+        $partirFacturaModel = model('partirFacturaModel');
+        $itemFacturaElectronicaModel = model('itemFacturaElectronicaModel');
+
+        // Consultar descuento de la factura
+        $tiene_descuento = $partirFacturaModel->get_descuento($id_factura);
+
+        if (empty($tiene_descuento)) {
+            return $this->response->setJSON([
+                'validar' => true,
+                'mensaje' => 'La factura no tiene descuento'
+            ]);
+        }
+
+        // Consultar productos
+        $productos = $itemFacturaElectronicaModel
+            ->select('precio_unitario, iva, icn, cantidad')
+            ->where('id_de', $id_factura)
+            ->findAll();
+
+        $total_productos = 0;
+
+        foreach ($productos as $producto) {
+
+            // Determinar el impuesto aplicable
+            $porcentaje = $producto['icn'] != 0
+                ? $producto['icn']
+                : $producto['iva'];
+
+            // Calcular impuesto
+            $impuesto = $producto['precio_unitario'] * ($porcentaje / 100);
+
+            // Calcular total del producto
+            $total = ($producto['precio_unitario'] + $impuesto) * $producto['cantidad'];
+
+            // Acumular total
+            $total_productos += $total;
+        }
+
+        // Redondear total a dos decimales
+        $total_factura = round($total_productos, 2);
+
+        // Validar y actualizar descuento
+        if ($tiene_descuento[0]['valor'] > $total_factura) {
+
+            $itemFacturaElectronicaModel->actualizarDescuento(
+                $id_factura,
+                $total_factura
+            );
+        }
+
+        return $this->response->setJSON([
+            'validar' => true,
+            'mensaje' => 'Factura validada correctamente'
+        ]);
+    }
 }
